@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Planificador de vida</title>
+<meta name="claude:search" content="Planificador personal en español, tipo agenda y registro de hábitos. Muestra los hábitos de los últimos siete días, las tareas pendientes, los eventos de la semana y los objetivos. Se marca con un toque y se guarda en las bases de Notion de quien lo abre; los eventos vienen de Google Calendar. Campo verde oscuro arriba y listas claras debajo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head><body>
+<header class="campo"><div class="ancho">
+  <h1 id="titulo">Tu semana</h1>
+  <p id="resumen" role="status">Conectando con Notion y Google Calendar…</p>
+  <h2>Hábitos</h2>
+  <div id="habitos" aria-busy="true"><p class="hueco">Cargando hábitos…</p></div>
+</div></header>
+<main class="ancho">
+  <section class="tareas" aria-labelledby="h-tareas">
+    <h2 id="h-tareas">Tareas</h2>
+    <form id="nueva">
+      <label class="crece">Nueva tarea<input id="n-tarea" required maxlength="200" autocomplete="off"></label>
+      <label>Fecha<input id="n-fecha" type="date"></label>
+      <label>Prioridad<select id="n-prioridad"><option>Alta<option selected>Media<option>Baja</select></label>
+      <button>Agregar</button>
+    </form>
+    <div id="tareas" aria-busy="true"><p class="hueco">Cargando tareas…</p></div>
+  </section>
+  <div class="lado">
+    <section aria-labelledby="h-agenda"><h2 id="h-agenda">Agenda de 7 días</h2><div id="agenda" aria-busy="true"><p class="hueco">Cargando agenda…</p></div></section>
+    <section aria-labelledby="h-objetivos"><h2 id="h-objetivos">Objetivos</h2><div id="objetivos" aria-busy="true"><p class="hueco">Cargando objetivos…</p></div></section>
+  </div>
+</main>
+<div id="aviso" role="status"></div>
+<script type="module" src="test/falso.js"></script><script type="module" src="app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>
