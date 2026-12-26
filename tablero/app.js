@@ -42,6 +42,15 @@ function pintar() {
   pon('sigue', sigue ? `Sigue: ${esc(sigue.nombre)}, a las ${esc(sigue.hora)}` : '');
   pon('anillo', total ? `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/>${hechas ? `<circle cx="50" cy="50" r="44" stroke-dasharray="${largo}" stroke-dashoffset="${largo * (1 - hechas / total)}"/>` : ''}</svg><div><b>${hechas} de ${total}</b><span>hechas</span></div>` : '');
 
+  const quedan = lista.length - lista.filter(([, c]) => c.hecha).length, sinHacer = habitos.filter(([, c]) => !c.dias?.[hoy]), metas = de('meta');
+  const nombres = l => l.slice(0, 3).map(([, c]) => `<li>${esc(c.nombre)}</li>`).join('') + (l.length > 3 ? `<li>y ${l.length - 3} más</li>` : '');
+  const tarjeta = (v, titulo, cifra, nota, items) => `<a href="#${v}" data-k="r${v}"><h2>${titulo}</h2><p><b>${cifra}</b> ${nota}</p><ul>${items}</ul></a>`;
+  pon('resumen', tarjeta('pendientes', 'Pendientes', quedan, 'por hacer hoy', nombres(lista.filter(([, c]) => !c.hecha)))
+    + tarjeta('habitos', 'Hábitos', sinHacer.length, 'por marcar hoy', nombres(sinHacer))
+    + tarjeta('metas', 'Metas', metas.length, 'en marcha', metas.slice(0, 3).map(([, c]) => `<li>${esc(c.nombre)}, ${+c.avance || 0}%</li>`).join('')));
+  $('n-pendientes').textContent = quedan || '';
+  $('n-habitos').textContent = sinHacer.length || '';
+
   const chip = (v, a, b) => `<button data-a="dia" data-v="${v}" data-k="d${v}" aria-pressed="${dia === v}">${a}<b>${b}</b><i class="${delDia(v).some(([, c]) => !c.hecha) ? 'hay' : ''}"></i></button>`;
   pon('dias', Array.from({ length: 7 }, (_, i) => mas(hoy, i)).map((d, i) => chip(d, i ? mayus(texto(d, { weekday: 'short' })) : 'Hoy', aFecha(d).getDate())).join('') + chip(LUEGO, 'Luego', '+'));
   $('t-dia').textContent = dia === hoy ? 'Pendientes de hoy' : dia === LUEGO ? 'Más adelante' : mayus(texto(dia, { weekday: 'long', day: 'numeric' }));
@@ -140,6 +149,18 @@ $('f').onsubmit = e => {
   if (ficha.id) guardar(ficha.id, 'update', v);
   else guardar(crypto.randomUUID(), 'set', { tipo: ficha.tipo, creada: Date.now(), ...v });
 };
+
+// ---------- Menú ----------
+function ver(ev) {
+  const v = ['pendientes', 'habitos', 'metas'].find(x => '#' + x === location.hash) ?? 'inicio';
+  for (const n of document.querySelectorAll('[data-vista]')) n.hidden = n.dataset.vista !== v;
+  for (const a of document.querySelectorAll('nav a')) a.ariaCurrent = a.hash === '#' + v ? 'page' : null;
+  if (!ev) return;
+  scrollTo(0, 0);
+  document.querySelector(`[data-vista=${v}] h1`).focus({ preventScroll: true });
+}
+addEventListener('hashchange', ver);
+ver();
 
 // ---------- Arranque ----------
 function alDia() {

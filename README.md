@@ -24,7 +24,7 @@ Tablero de paneles redondeados sobre un fondo con tono, en claro y oscuro.
 
 ## Tablero sin Notion
 
-`tablero/` es una página aparte e independiente: pendientes, hábitos y metas guardados en el almacén propio de la página en claude.ai (capacidad `db`, colección `cosas`, solo para su dueño). Fuera de claude.ai se abre con datos de ejemplo y no guarda. Pruebas en `test/tablero.test.js`.
+`tablero/` es una página aparte e independiente, con un menú de cuatro secciones (Inicio, Pendientes, Hábitos y Metas) y los datos guardados en el almacén propio de la página en claude.ai (capacidad `db`, colección `cosas`, solo para su dueño). Fuera de claude.ai se abre con datos de ejemplo y no guarda. Pruebas en `test/tablero.test.js`.
 
 ## Comandos
 

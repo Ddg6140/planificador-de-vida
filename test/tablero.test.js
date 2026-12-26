@@ -82,3 +82,11 @@ it('si no se pudo guardar, lo dice', async () => {
   await espera(() => $('#aviso').textContent.includes('No se guardó'));
   expect($('.habito').ariaPressed).to.equal('false');
 });
+it('el menú muestra una sección a la vez', async () => {
+  const $ = await abrir(null), visibles = () => [...marco.contentDocument.querySelectorAll('main [data-vista]')].filter(n => !n.hidden).map(n => n.dataset.vista);
+  expect(visibles()).to.deep.equal(['inicio']);
+  marco.contentWindow.location.hash = 'habitos';
+  await espera(() => visibles()[0] === 'habitos');
+  expect(visibles()).to.have.length(1);
+  expect($('nav [aria-current]').textContent).to.include('Hábitos');
+});
