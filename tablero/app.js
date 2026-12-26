@@ -8,6 +8,7 @@ const texto = (dia, o) => aFecha(dia).toLocaleDateString('es-MX', o).replace(','
 const mayus = s => s[0].toUpperCase() + s.slice(1);
 const PALOMA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const LAPIZ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>';
+const FLECHA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 const LUEGO = 'luego';
 
 let hoy = iso(new Date()), dia = hoy, cosas = null, col = null, ejemplo = false, error = '';
@@ -32,7 +33,7 @@ function pon(id, html) {
 }
 function pintar() {
   $('fecha').textContent = mayus(texto(hoy, { weekday: 'long', day: 'numeric', month: 'long' }));
-  pon('nota', error ? esc(error) : ejemplo ? `<span>Estos son datos de ejemplo: puedes tocar todo, pero nada se guarda.</span>${col ? '<button data-a="empezar" data-k="empezar">Empezar con los míos</button>' : ''}` : '');
+  pon('nota', error ? esc(error) : ejemplo ? `<span>Estos son datos de ejemplo: puedes tocar todo, pero nada se guarda.</span>${col ? '<button class="fuerte" data-a="empezar" data-k="empezar">Empezar con los míos</button>' : ''}` : '');
   if (!cosas) return error && pon('frase', 'Sin datos por ahora.');
   const lista = delDia(hoy), habitos = de('habito');
   const hechas = lista.filter(([, c]) => c.hecha).length + habitos.filter(([, c]) => c.dias?.[hoy]).length;
@@ -43,11 +44,10 @@ function pintar() {
   pon('anillo', total ? `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/>${hechas ? `<circle cx="50" cy="50" r="44" stroke-dasharray="${largo}" stroke-dashoffset="${largo * (1 - hechas / total)}"/>` : ''}</svg><div><b>${hechas} de ${total}</b><span>hechas</span></div>` : '');
 
   const quedan = lista.length - lista.filter(([, c]) => c.hecha).length, sinHacer = habitos.filter(([, c]) => !c.dias?.[hoy]), metas = de('meta');
-  const nombres = l => l.slice(0, 3).map(([, c]) => `<li>${esc(c.nombre)}</li>`).join('') + (l.length > 3 ? `<li>y ${l.length - 3} más</li>` : '');
-  const tarjeta = (v, titulo, cifra, nota, items) => `<a href="#${v}" data-k="r${v}"><h2>${titulo}</h2><p><b>${cifra}</b> ${nota}</p><ul>${items}</ul></a>`;
-  pon('resumen', tarjeta('pendientes', 'Pendientes', quedan, 'por hacer hoy', nombres(lista.filter(([, c]) => !c.hecha)))
-    + tarjeta('habitos', 'Hábitos', sinHacer.length, 'por marcar hoy', nombres(sinHacer))
-    + tarjeta('metas', 'Metas', metas.length, 'en marcha', metas.slice(0, 3).map(([, c]) => `<li>${esc(c.nombre)}, ${+c.avance || 0}%</li>`).join('')));
+  const grupo = (v, titulo, nota, l, fila) => `<a href="#${v}" data-k="r${v}"><h2>${titulo}${FLECHA}</h2><p>${nota}</p><ul>${l.slice(0, 5).map(([, c]) => `<li data-area="${esc(c.area)}"><span>${esc(c.nombre)}</span>${fila(c)}</li>`).join('')}${l.length > 5 ? `<li>y ${l.length - 5} más</li>` : ''}</ul></a>`;
+  pon('resumen', grupo('pendientes', 'Pendientes', `${quedan} por hacer hoy`, lista.filter(([, c]) => !c.hecha), c => c.fecha < hoy ? '<b class="tarde">Atrasada</b>' : `<b>${esc(c.hora)}</b>`)
+    + grupo('habitos', 'Hábitos', `${sinHacer.length} por marcar hoy`, sinHacer, () => '')
+    + grupo('metas', 'Metas', `${metas.length} en marcha`, metas, c => `<b>${+c.avance || 0}%</b><span class="barra"><i style="width:${+c.avance || 0}%"></i></span>`));
   $('n-pendientes').textContent = quedan || '';
   $('n-habitos').textContent = sinHacer.length || '';
 
@@ -57,14 +57,14 @@ function pintar() {
   pon('tareas', delDia(dia).map(([id, c]) => {
     const tarde = !c.hecha && c.fecha < hoy;
     return `<li data-area="${esc(c.area)}" class="${c.hecha ? 'hecha' : ''}"><button class="check" data-a="tarea" data-v="${id}" data-k="t${id}" aria-pressed="${!!c.hecha}" aria-label="${esc(c.nombre)}">${PALOMA}</button>
-      <button class="abrir" data-a="editar" data-v="${id}" data-k="e${id}"><b>${esc(c.nombre)}</b><span class="area">${esc(c.area)}</span>${tarde ? `<span class="tarde">Atrasada: era el ${texto(c.fecha, { weekday: 'long', day: 'numeric' })}</span>` : dia === LUEGO ? `<span>${texto(c.fecha, { day: 'numeric', month: 'long' })}</span>` : ''}</button>
-      ${c.hora ? `<span class="hora">${esc(c.hora)}</span>` : ''}${!c.hecha && dia === hoy ? `<button class="corto" data-a="manana" data-v="${id}" data-k="m${id}" aria-label="Pasar a mañana: ${esc(c.nombre)}">Mañana</button>` : ''}</li>`;
+      <button class="abrir" data-a="editar" data-v="${id}" data-k="e${id}"><b>${esc(c.nombre)}</b>${c.hora ? `<span class="hora">${esc(c.hora)}</span>` : ''}<span class="area">${esc(c.area)}</span>${tarde ? `<span class="tarde">Atrasada: era el ${texto(c.fecha, { weekday: 'short', day: 'numeric' })}</span>` : dia === LUEGO ? `<span>${texto(c.fecha, { day: 'numeric', month: 'long' })}</span>` : ''}</button>
+      ${!c.hecha && dia === hoy ? `<button class="corto" data-a="manana" data-v="${id}" data-k="m${id}" aria-label="Pasar a mañana: ${esc(c.nombre)}">Mañana</button>` : ''}</li>`;
   }).join('').replace(/^(.+)$/s, '<ul>$1</ul>') || '<p class="vacio">No hay nada para este día.</p>');
 
   const siete = Array.from({ length: 7 }, (_, i) => mas(hoy, i - 6));
   pon('habitos', habitos.map(([id, c]) => {
     const n = siete.filter(d => c.dias?.[d]).length, r = racha(c.dias);
-    return `<li data-area="${esc(c.area)}"><button class="habito" data-a="habito" data-v="${id}" data-k="h${id}" aria-pressed="${!!c.dias?.[hoy]}"><b>${c.dias?.[hoy] ? PALOMA : ''}${esc(c.nombre)}</b><span>${r > 1 ? `${r} días seguidos` : `${n} de 7 días`}</span><span class="siete" aria-hidden="true">${siete.map(d => `<i class="${c.dias?.[d] ? 'si' : ''}"></i>`).join('')}</span></button><button class="lapiz" data-a="editar" data-v="${id}" data-k="e${id}" aria-label="Editar ${esc(c.nombre)}">${LAPIZ}</button></li>`;
+    return `<li data-area="${esc(c.area)}"><button class="habito" data-a="habito" data-v="${id}" data-k="h${id}" aria-pressed="${!!c.dias?.[hoy]}"><b>${esc(c.nombre)}</b><span>${c.dias?.[hoy] ? PALOMA : ''}${r > 1 ? `${r} días seguidos` : `${n} de 7 días`}</span><span class="siete" aria-hidden="true">${siete.map(d => `<i class="${c.dias?.[d] ? 'si' : ''}"></i>`).join('')}</span></button><button class="lapiz" data-a="editar" data-v="${id}" data-k="e${id}" aria-label="Editar ${esc(c.nombre)}">${LAPIZ}</button></li>`;
   }).join('').replace(/^(.+)$/s, '<ul>$1</ul>') || '<p class="vacio">Agrega un hábito y márcalo aquí cada día.</p>');
   pon('metas', de('meta').map(([id, c]) => `<li data-area="${esc(c.area)}"><button class="meta" data-a="editar" data-v="${id}" data-k="e${id}"><b>${esc(c.nombre)}</b><strong>${+c.avance || 0}%</strong><span class="barra"><i style="width:${+c.avance || 0}%"></i></span></button></li>`)
     .join('').replace(/^(.+)$/s, '<ul>$1</ul>') || '<p class="vacio">Agrega una meta y mueve su avance cuando progreses.</p>');
