@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Mi tablero</title>
+<meta name="claude:search" content="Tablero personal en español para organizar el día, tipo planificador o rastreador de hábitos. Arriba, una franja azul con la fecha y un anillo que se llena con lo hecho hoy; debajo, la lista de pendientes por día, los hábitos como botones grandes de color y las metas con su avance. Se agregan, editan, marcan y borran cosas con un toque, y todo se guarda en la propia página.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head><body>
+<header><div class="ancho">
+  <div>
+    <h1 id="fecha">Mi tablero</h1>
+    <p id="frase" role="status">Cargando tus cosas…</p>
+    <p id="sigue"></p>
+  </div>
+  <div id="anillo"></div>
+</div></header>
+<aside id="nota" class="ancho" aria-label="Estado de tus datos"></aside>
+<main class="ancho">
+  <section aria-labelledby="t-dia"><div class="cab"><h2 id="t-dia">Pendientes</h2><button data-a="nuevo" data-v="tarea" data-k="+tarea">Agregar</button></div>
+    <div id="dias" role="group" aria-label="Elegir día"></div><div id="tareas"></div></section>
+  <section aria-labelledby="t-hab"><div class="cab"><h2 id="t-hab">Hábitos de hoy</h2><button data-a="nuevo" data-v="habito" data-k="+habito">Agregar</button></div><div id="habitos"></div></section>
+  <section class="todo" aria-labelledby="t-met"><div class="cab"><h2 id="t-met">Metas</h2><button data-a="nuevo" data-v="meta" data-k="+meta">Agregar</button></div><div id="metas"></div></section>
+</main>
+<dialog id="ficha" aria-labelledby="f-titulo"><form id="f" method="dialog">
+  <h2 id="f-titulo"></h2>
+  <label>Nombre<input id="f-nombre" required maxlength="120" autocomplete="off"></label>
+  <div class="par" data-de="tarea"><label>Día<input id="f-fecha" type="date"></label><label>Hora (opcional)<input id="f-hora" type="time"></label></div>
+  <label>Área<select id="f-area"><option>Personal<option>Escuela<option>Carrera<option>Salud<option>Dinero</select></label>
+  <label data-de="meta"><span>Avance: <b id="f-pct"></b></span><input id="f-avance" type="range" min="0" max="100" step="5"></label>
+  <fieldset data-de="habito"><legend>Últimos 7 días</legend><div id="f-dias"></div></fieldset>
+  <div class="pie"><button type="button" id="f-borrar">Borrar</button><button type="button" id="f-cerrar">Cancelar</button><button class="fuerte">Guardar</button></div>
+</form></dialog>
+<div id="aviso" role="status"></div>
+<script type="module" src="app.js"></script>
+</body></html>
