@@ -1,18 +1,28 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Planificador de vida</title>
-<meta name="claude:search" content="Planificador personal en español, tipo agenda y registro de hábitos. Muestra los hábitos de los últimos siete días, las tareas pendientes, los eventos de la semana y los objetivos. Se marca con un toque y se guarda en las bases de Notion de quien lo abre; los eventos vienen de Google Calendar. Campo verde oscuro arriba y listas claras debajo.">
+<meta name="claude:search" content="Planificador personal en español, tipo agenda y registro de hábitos. Muestra los hábitos de los últimos siete días, las tareas pendientes, los eventos de la semana y los objetivos. Se marca con un toque y se guarda en las bases de Notion de quien lo abre; los eventos vienen de Google Calendar. Tablero de paneles redondeados: arriba la fecha en amarillo con el avance de hoy y una tarjeta oscura con el siguiente evento; debajo, hábitos y tareas a la izquierda, agenda y objetivos a la derecha. Amarillo marca hoy, cada área tiene su color y el rojo es lo atrasado.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="estilo.css">
 </head><body>
-<header class="campo"><div class="ancho">
-  <h1 id="titulo">Tu semana</h1>
-  <p id="resumen" role="status">Conectando con Notion y Google Calendar…</p>
-  <h2>Hábitos</h2>
-  <div id="habitos" aria-busy="true"><p class="hueco">Cargando hábitos…</p></div>
-</div></header>
+<header class="ancho cima">
+  <div class="fecha">
+    <h1 id="titulo">Tu semana</h1>
+    <p id="resumen" role="status">Conectando con Notion y Google Calendar…</p>
+    <div id="avance" aria-hidden="true"></div>
+  </div>
+  <section class="sigue" aria-labelledby="h-sigue">
+    <h2 id="h-sigue">Sigue</h2>
+    <div id="sigue" aria-busy="true"><p class="hueco">Cargando agenda…</p></div>
+  </section>
+</header>
 <main class="ancho">
+  <div class="col">
+  <section class="habitos" aria-labelledby="h-habitos">
+    <h2 id="h-habitos">Hábitos</h2>
+    <div id="habitos" aria-busy="true"><p class="hueco">Cargando hábitos…</p></div>
+  </section>
   <section class="tareas" aria-labelledby="h-tareas">
     <h2 id="h-tareas">Tareas</h2>
     <form id="nueva">
@@ -23,7 +33,8 @@
     </form>
     <div id="tareas" aria-busy="true"><p class="hueco">Cargando tareas…</p></div>
   </section>
-  <div class="lado">
+  </div>
+  <div class="col">
     <section aria-labelledby="h-agenda"><h2 id="h-agenda">Agenda de 7 días</h2><div id="agenda" aria-busy="true"><p class="hueco">Cargando agenda…</p></div></section>
     <section aria-labelledby="h-objetivos"><h2 id="h-objetivos">Objetivos</h2><div id="objetivos" aria-busy="true"><p class="hueco">Cargando objetivos…</p></div></section>
   </div>
